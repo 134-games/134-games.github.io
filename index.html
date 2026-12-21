@@ -1,23 +1,299 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>134games</title>
-<!-- Redirect option 1: plain HTML (works even if JavaScript is off) -->
-<meta http-equiv="refresh" content="0; url=https://sites.google.com/view/134games/games">
-<!-- Paste your Search Console verification meta tag here if you need one -->
+<title>134Games</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23888' d='M7 7h10a5 5 0 0 1 5 6l-1 4a2.4 2.4 0 0 1-4 1l-2-2H9l-2 2a2.4 2.4 0 0 1-4-1l-1-4a5 5 0 0 1 5-6z'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--card:#161616;--line:#2b2b2b;--mute:#9a9a9a;--text:#f2f2f2;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--text);font:16px/1.6 Rubik,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:14px max(20px,calc((100% - 1140px)/2));background:var(--bg);border-bottom:1px solid var(--line)}
+main{max-width:1180px;margin:auto;padding:8px 20px 60px}
+h1,h2{font-family:Bungee,Impact,sans-serif;font-weight:400}
+h1{margin:0;font-size:1.6rem}h1 a{color:var(--text);text-decoration:none}
+h2{font-size:1.1rem;margin:32px 0 14px}
+input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px;width:min(300px,100%)}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.grid,.row{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.row{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:200px;overflow-x:auto;padding:4px 4px 12px;scrollbar-color:#444 transparent}
+.card{color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:#888}
+.cover{position:relative;aspect-ratio:4/3;display:grid;place-items:center;background:#222;color:#666}
+.cover svg{width:44%}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card span{display:block;padding:10px 12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+iframe{width:100%;aspect-ratio:16/9;min-height:320px;border:1px solid var(--line);background:#000;border-radius:12px}
+iframe.big{position:fixed;inset:0;height:100%;z-index:9;border:0;border-radius:0}
+button{font:600 1rem Rubik,sans-serif;background:#e8e8e8;color:#000;border:0;border-radius:10px;padding:11px 24px;cursor:pointer}
+button:hover{background:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.bar h2{margin:16px 0}
+.back{color:var(--mute);text-decoration:none}.back:hover{color:#fff}
+p{color:var(--mute);max-width:70ch}
+#close{position:fixed;top:8px;right:8px;z-index:10}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+main{max-width:none}
+header{padding-inline:20px}
+h2,section h2{text-align:left}
+.grid{grid-template-columns:repeat(auto-fill,180px);justify-content:start}
+.row{justify-content:start}
+.bar{justify-content:space-between}
+.bar h2{width:auto}
+main>p{margin-inline:0;text-align:left}
+@media (max-width:500px){.grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+.blank{opacity:.4;pointer-events:none}
+body{padding-left:60px}
+#side{position:fixed;top:0;bottom:0;left:0;width:60px;z-index:8;background:#111;border-right:1px solid var(--line);overflow:hidden auto;transition:width .2s}
+#side:hover,#side:focus-within,#side.open{width:220px}
+#burger{width:59px;height:60px;padding:0;background:none;color:var(--text);font-size:1.5rem}
+#burger:hover{background:#222}
+#links{width:219px;visibility:hidden;padding-bottom:20px}
+#side:hover #links,#side:focus-within #links,#side.open #links{visibility:visible}
+#links a,#links strong{display:block;padding:9px 20px;color:var(--text);text-decoration:none}
+#links a:hover{background:#222}
+#links strong{color:var(--mute);margin-top:14px}
+body{padding-left:18px}
+#side{width:18px}
+#links{padding-top:12px}
+#side:hover,#side:focus-within{width:220px}
+.ghost{opacity:.4;pointer-events:none}
+.grid{grid-template-columns:repeat(auto-fill,var(--w))}
+.row{grid-auto-columns:var(--w)}
+:root{--w:180px}
+.card{min-width:0}
+.cover{width:100%;overflow:hidden}
+@media (max-width:500px){:root{--w:140px}.grid{grid-template-columns:repeat(auto-fill,var(--w))}}
+</style>
 </head>
-<body style="font-family:sans-serif;text-align:center;padding-top:20vh;">
-<p>Redirecting…</p>
-<p>If nothing happens, click the button:</p>
-<a href="https://sites.google.com/view/134games/games"
-   style="display:inline-block;padding:12px 24px;background:#1a73e8;color:#fff;text-decoration:none;border-radius:6px;">
-  Go to 134games
-</a>
-<!-- Redirect option 2: JavaScript -->
+<body>
+<nav id="side" aria-label="Sections" tabindex="0">
+  <div id="links"></div>
+</nav>
+<header>
+  <h1><a href="#">134Games</a></h1>
+  <input id="search" type="search" placeholder="Search games" aria-label="Search games">
+</header>
+<main id="app">Loading games...</main>
+<button id="close" hidden>Exit fullscreen</button>
+
 <script>
-  window.location.replace("https://sites.google.com/view/134games/games");
+// PASTE YOUR PUBLISHED GOOGLE SHEET CSV LINK BETWEEN THE QUOTES
+const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQK4c0yMke12OHfRUksgcvNdZGNk8vVBid6TOKnjQDFQjd8DVmCPhI_RO7WSxyni0AQrrSv5iHZ2ae_/pub?output=csv";
+
+const DEMO = `Title,URL,Cover,Description,Genre,Popular
+2048,https://play2048.co,,Slide tiles and join the numbers.,Puzzle,yes
+Hextris,https://hextris.io,,Spin the hexagon to match colors.,Arcade,`;
+
+let games = [];
+const side = document.getElementById("side");
+const app = document.getElementById("app");
+const search = document.getElementById("search");
+const closeBtn = document.getElementById("close");
+
+function parseCSV(text){
+  const rows=[[""]]; let q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i], row=rows[rows.length-1];
+    if(q){
+      if(c=='"' && text[i+1]=='"'){row[row.length-1]+='"';i++}
+      else if(c=='"') q=false;
+      else row[row.length-1]+=c;
+    } else if(c=='"') q=true;
+    else if(c==',') row.push("");
+    else if(c=='\n') rows.push([""]);
+    else if(c!='\r') row[row.length-1]+=c;
+  }
+  const heads=rows.shift().map(h=>h.trim().toLowerCase().replace(/^game /,"").replace(/^name$/,"title").replace(/^cover image$/,"cover"));
+  return rows.map(r=>Object.fromEntries(heads.map((h,i)=>[h,(r[i]||"").trim()])));
+}
+
+function el(tag,props={},...kids){
+  const n=Object.assign(document.createElement(tag),props);
+  n.append(...kids); return n;
+}
+
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 5 6l-1 4a2.4 2.4 0 0 1-4 1l-2-2H9l-2 2a2.4 2.4 0 0 1-4-1l-1-4a5 5 0 0 1 5-6z"/><path d="M7 10v4M5 12h4M16 11h.01M18 13h.01"/></svg>';
+
+function card(g){
+  const cover=el("div",{className:"cover",innerHTML:ICON});
+  if(g.cover) cover.append(el("img",{src:g.cover,alt:"",loading:"lazy",onerror(){this.remove()}}));
+  return el("a",{className:"card",href:"#"+g.id},cover,el("span",{},g.title));
+}
+
+function section(title,list,cls){
+  if(!list.length) return "";
+  return el("section",{},el("h2",{},title),el("div",{className:cls},...list.map(card)));
+}
+
+let failed=false;
+function ghosts(){
+  const msg=failed?"Couldn't load the games. Refresh to try again.":"No games yet. Check back soon.";
+  const block=(title,cls,count)=>el("section",{},el("h2",{},title),
+    el("div",{className:cls},...Array.from({length:count},()=>el("div",{className:"card ghost"},
+      el("div",{className:"cover",innerHTML:ICON}),el("span",{},"\u00a0")))));
+  const h=location.hash;
+  const names={"#p-popular":"Popular games","#p-new":"New games","#p-recommended":"Recommended games","#p-all":"All games"};
+  app.replaceChildren(el("p",{},msg),...(names[h]
+    ? [block(names[h],"grid",12)]
+    : [block("Popular games","row",4),block("New games","row",4),block("Recommended games","grid",12)]));
+  fill();
+}
+
+function render(){
+  if(!games.length) return ghosts();
+  closeBtn.hidden=true;
+  // #12 also opens the 12th game in the sheet
+  const g=games.find(x=>"#"+x.id===location.hash) || games[Number(location.hash.slice(1))-1];
+  const term=search.value.trim().toLowerCase();
+  if(g && !term){
+    const frame=el("iframe",{src:g.url,title:g.title,allow:"fullscreen; autoplay; gamepad"});
+    frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups");
+    const full=el("button",{textContent:"Fullscreen",onclick(){
+      if(frame.requestFullscreen) frame.requestFullscreen();
+      else {frame.classList.add("big");closeBtn.hidden=false}
+    }});
+    closeBtn.onclick=()=>{frame.classList.remove("big");closeBtn.hidden=true};
+    app.replaceChildren(
+      el("p",{},el("a",{className:"back",href:"#",textContent:"Back to all games"})),
+      frame,
+      el("div",{className:"bar"},el("h2",{},g.title),full),
+      el("p",{},g.description||""),
+      el("p",{},g.genre?"Genre: "+g.genre:"")
+    );
+    scrollTo(0,0);
+  } else if(term){
+    const found=games.filter(x=>(x.title+" "+x.genre).toLowerCase().includes(term));
+    app.replaceChildren(found.length?section("Search results",found,"grid"):"No games match. Try another name.");
+  } else {
+    const yes=v=>/^(yes|y|true)$/i.test(v);
+    const popular=games.filter(x=>yes(x.popular));
+    const newest=games.slice().reverse();
+    const marked=games.filter(x=>yes(x.recommended));
+    const rec=marked.length?marked:games;
+    const hash=location.hash;
+    const pages={
+      "#p-popular":["Popular games",popular],
+      "#p-new":["New games",newest.slice(0,24)],
+      "#p-recommended":["Recommended games",rec],
+      "#p-all":["All games",games]
+    };
+    genres().forEach(n=>pages[genreLink(n)]=[n,games.filter(x=>genresOf(x).some(y=>y.toLowerCase()===n.toLowerCase()))]);
+    const page=pages[hash];
+    if(page) app.replaceChildren(page[1].length?section(page[0],page[1],"grid"):"No games here yet.");
+    else app.replaceChildren(
+      popular.length?section("Popular games",popular,"row"):el("section",{},el("h2",{},"Popular games"),el("p",{},"No popular games picked yet.")),
+      section("New games",newest.slice(0,8),"row"),
+      section("Recommended games",rec,"grid")
+    );
+  }
+  fill();
+}
+
+// pads each row with nameless placeholder cards so it's always full
+function fill(){
+  app.querySelectorAll(".blank").forEach(n=>n.remove());
+  app.querySelectorAll(".grid,.row").forEach(box=>{
+    const n=box.children.length;
+    let need;
+    if(box.classList.contains("grid")){
+      const cols=getComputedStyle(box).gridTemplateColumns.split(" ").length;
+      need=(cols-n%cols)%cols;
+    } else {
+      need=Math.floor((box.clientWidth+8)/(box.firstChild.offsetWidth+16))-n;
+    }
+    for(let i=0;i<need;i++){
+      const b=el("div",{className:"card blank"},
+        el("div",{className:"cover",innerHTML:ICON}),el("span",{},"\u00a0"));
+      b.setAttribute("aria-hidden","true");
+      box.append(b);
+    }
+  });
+}
+addEventListener("resize",fill);
+
+const genresOf=g=>(g.genre||"").split(",").map(t=>t.trim()).filter(Boolean);
+const genres=()=>[...new Map(games.flatMap(genresOf).map(n=>[n.toLowerCase(),n])).values()].sort();
+const genreLink=n=>"#p-g-"+encodeURIComponent(n.toLowerCase());
+
+function buildMenu(){
+  const link=(t,h)=>el("a",{href:h,textContent:t,onclick(){side.classList.remove("open");this.blur()}});
+  document.getElementById("links").replaceChildren(
+    link("Home","#"),link("Popular games","#p-popular"),link("New games","#p-new"),
+    link("Recommended games","#p-recommended"),link("All games","#p-all"),
+    el("strong",{},"Genres"),...genres().map(n=>link(n,genreLink(n)))
+  );
+}
+
+async function load(){
+  try{
+    let text=DEMO;
+    if(SHEET_CSV){
+      const res=await fetch(SHEET_CSV,{cache:"no-store"});
+      if(!res.ok) throw new Error();
+      text=await res.text();
+    }
+    const used={};
+    games=parseCSV(text)
+      .filter(g=>g.title && /^(https?:\/\/|games\/)/i.test(g.url))
+      .map(g=>{
+        let id=g.title.toLowerCase().replace(/[^a-z0-9]+/g,"-")||"game";
+        used[id]=(used[id]||0)+1;
+        if(used[id]>1) id+="-"+used[id];
+        return {...g,id};
+      });
+    buildMenu();
+    render();
+  }catch(e){
+    failed=true;
+    buildMenu();
+    render();
+  }
+}
+addEventListener("hashchange",()=>{search.value="";render()});
+search.addEventListener("input",render);
+load();
+</script>
+<canvas id="web" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none"></canvas>
+<script>
+(()=>{
+  const c=document.getElementById("web"), x=c.getContext("2d");
+  const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let w,h,dots;
+  function size(){
+    w=c.width=innerWidth; h=c.height=innerHeight;
+    dots=Array.from({length:Math.min(110,w*h/12000|0)},()=>({
+      x:Math.random()*w, y:Math.random()*h,
+      dx:(Math.random()-.5)*.3, dy:(Math.random()-.5)*.3
+    }));
+  }
+  function draw(){
+    x.clearRect(0,0,w,h);
+    dots.forEach((a,i)=>{
+      if(!still){
+        a.x+=a.dx; a.y+=a.dy;
+        if(a.x<0||a.x>w) a.dx*=-1;
+        if(a.y<0||a.y>h) a.dy*=-1;
+      }
+      for(const b of dots.slice(i+1)){
+        const d=Math.hypot(a.x-b.x,a.y-b.y);
+        if(d<140){
+          x.strokeStyle=`rgba(170,170,170,${.28*(1-d/140)})`;
+          x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(b.x,b.y); x.stroke();
+        }
+      }
+      x.fillStyle="rgba(190,190,190,.35)";
+      x.fillRect(a.x-1,a.y-1,2,2);
+    });
+    if(!still) requestAnimationFrame(draw);
+  }
+  addEventListener("resize",()=>{size(); if(still) draw()});
+  size(); draw();
+})();
 </script>
 </body>
 </html>
