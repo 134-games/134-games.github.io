@@ -68,6 +68,9 @@ body{padding-left:18px}
 .card{min-width:0}
 .cover{width:100%;overflow:hidden}
 @media (max-width:500px){:root{--w:140px}.grid{grid-template-columns:repeat(auto-fill,var(--w))}}
+#side{display:flex;flex-direction:column}
+#links{flex:1;display:flex;flex-direction:column}
+#ver{margin-top:auto;padding:20px 20px 12px;color:var(--mute);font-size:.8rem}
 </style>
 </head>
 <body>
@@ -83,6 +86,8 @@ body{padding-left:18px}
 
 <script>
 // PASTE YOUR PUBLISHED GOOGLE SHEET CSV LINK BETWEEN THE QUOTES
+// CHANGE THIS EACH TIME YOU UPLOAD A NEW VERSION
+const VERSION = "v1.0 (21 Dec 2026)";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQK4c0yMke12OHfRUksgcvNdZGNk8vVBid6TOKnjQDFQjd8DVmCPhI_RO7WSxyni0AQrrSv5iHZ2ae_/pub?output=csv";
 
 const DEMO = `Title,URL,Cover,Description,Genre,Popular
@@ -225,7 +230,8 @@ function buildMenu(){
   document.getElementById("links").replaceChildren(
     link("Home","#"),link("Popular games","#p-popular"),link("New games","#p-new"),
     link("Recommended games","#p-recommended"),link("All games","#p-all"),
-    el("strong",{},"Genres"),...genres().map(n=>link(n,genreLink(n)))
+    el("strong",{},"Genres"),...genres().map(n=>link(n,genreLink(n))),
+    el("small",{id:"ver",textContent:VERSION})
   );
 }
 
@@ -233,13 +239,14 @@ async function load(){
   try{
     let text=DEMO;
     if(SHEET_CSV){
-      const res=await fetch(SHEET_CSV,{cache:"no-store"});
+      const res=await fetch(SHEET_CSV+"&t="+Date.now(),{cache:"no-store"});
       if(!res.ok) throw new Error();
       text=await res.text();
     }
     const used={};
     games=parseCSV(text)
-      .filter(g=>g.title && /^(https?:\/\/|games\/)/i.test(g.url))
+      .filter(g=>g.title && g.url)
+      .map(g=>({...g,url:/^(https?:\/\/|\/|games\/)/i.test(g.url)?g.url:"https://"+g.url}))
       .map(g=>{
         let id=g.title.toLowerCase().replace(/[^a-z0-9]+/g,"-")||"game";
         used[id]=(used[id]||0)+1;
