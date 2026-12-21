@@ -131,6 +131,12 @@ body{padding-left:64px}
 #side:hover #links strong,#side:focus-within #links strong,#side.open #links strong{display:block}
 #ver{display:none}
 #side:hover #ver,#side:focus-within #ver,#side.open #ver{display:block}
+/* v1.5 icons only when tucked away, white marker on selected */
+#links a span{opacity:0;transition:opacity .2s}
+#side:hover #links a span,#side:focus-within #links a span,#side.open #links a span{opacity:1}
+#links a{position:relative}
+#links a.active{box-shadow:none}
+#links a.active::before{content:"";position:absolute;left:-8px;top:18%;bottom:18%;width:4px;border-radius:0 4px 4px 0;background:#fff}
 </style>
 </head>
 <body>
@@ -147,7 +153,7 @@ body{padding-left:64px}
 <script>
 // PASTE YOUR PUBLISHED GOOGLE SHEET CSV LINK BETWEEN THE QUOTES
 // CHANGE THIS EACH TIME YOU UPLOAD A NEW VERSION
-const VERSION = "v1.4 (21 Dec 2026)";
+const VERSION = "v1.5 (21 Dec 2026)";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQK4c0yMke12OHfRUksgcvNdZGNk8vVBid6TOKnjQDFQjd8DVmCPhI_RO7WSxyni0AQrrSv5iHZ2ae_/pub?output=csv";
 
 const DEMO = `Title,URL,Cover,Description,Genre,Popular
@@ -314,7 +320,7 @@ const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function buildMenu(){
   const link=(t,h,i,c)=>el("a",{className:c||"",href:h,innerHTML:svg(IC[i]),onclick(){side.classList.remove("open");this.blur()}},el("span",{},t));
   document.getElementById("links").replaceChildren(
-    el("div",{id:"brand",innerHTML:ICON},el("span",{},"134Games")),
+    el("div",{id:"brand",textContent:"134"}),
     link("Home","#","home"),link("Popular games","#p-popular","popular"),link("New games","#p-new","fresh"),
     link("Recommended","#p-recommended","rec"),link("All games","#p-all","all"),
     el("strong",{},"Genres"),...genres().map(n=>link(n,genreLink(n),"tag","genre")),
