@@ -71,6 +71,26 @@ body{padding-left:18px}
 #side{display:flex;flex-direction:column}
 #links{flex:1;display:flex;flex-direction:column}
 #ver{margin-top:auto;padding:20px 20px 12px;color:var(--mute);font-size:.8rem}
+.play{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+.play aside h2{margin:0 0 12px}
+.play .fs{width:100%;margin-top:8px}
+@media (max-width:800px){.play{grid-template-columns:1fr}.play iframe{order:-1}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.94)}}
+@keyframes slide{from{opacity:0;transform:translateX(-12px)}}
+#app>*{animation:rise .45s ease backwards}
+.card{animation:pop .45s ease backwards;animation-delay:calc(var(--i,0)*40ms)}
+.play aside{animation:slide .5s ease backwards .1s}
+.play iframe{animation:rise .6s ease backwards .15s}
+#side:hover #links a,#side:focus-within #links a{animation:slide .3s ease backwards}
+#links a{transition:background .15s,padding-left .15s}
+#links a:hover{padding-left:26px}
+button{transition:transform .12s,background .15s}
+button:hover{transform:translateY(-2px)}
+button:active{transform:scale(.96)}
+h1 a{display:inline-block;transition:transform .2s}
+h1 a:hover{transform:scale(1.05) rotate(-2deg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -87,7 +107,7 @@ body{padding-left:18px}
 <script>
 // PASTE YOUR PUBLISHED GOOGLE SHEET CSV LINK BETWEEN THE QUOTES
 // CHANGE THIS EACH TIME YOU UPLOAD A NEW VERSION
-const VERSION = "v1.1 (21 Dec 2026)";
+const VERSION = "v1.2 (21 Dec 2026)";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQK4c0yMke12OHfRUksgcvNdZGNk8vVBid6TOKnjQDFQjd8DVmCPhI_RO7WSxyni0AQrrSv5iHZ2ae_/pub?output=csv";
 
 const DEMO = `Title,URL,Cover,Description,Genre,Popular
@@ -170,12 +190,15 @@ function render(){
       else {frame.classList.add("big");closeBtn.hidden=false}
     }});
     closeBtn.onclick=()=>{frame.classList.remove("big");closeBtn.hidden=true};
+    full.classList.add("fs");
     app.replaceChildren(
       el("p",{},el("a",{className:"back",href:"#",textContent:"Back to all games"})),
-      frame,
-      el("div",{className:"bar"},el("h2",{},g.title),full),
-      el("p",{},g.description||""),
-      el("p",{},g.genre?"Genre: "+g.genre:"")
+      el("div",{className:"play"},
+        el("aside",{},el("h2",{},g.title),
+          el("p",{},g.description||""),
+          el("p",{className:"genre"},g.genre?"Genre: "+g.genre:""),
+          full),
+        frame)
     );
     scrollTo(0,0);
   } else if(term){
@@ -218,6 +241,7 @@ function fill(){
     } else {
       need=Math.floor((box.clientWidth+8)/(box.firstChild.offsetWidth+16))-n;
     }
+    [...box.children].forEach((c,i)=>c.style.setProperty("--i",Math.min(i,14)));
     for(let i=0;i<need;i++){
       const b=el("div",{className:"card blank"},
         el("div",{className:"cover",innerHTML:ICON}),el("span",{},"\u00a0"));
