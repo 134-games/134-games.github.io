@@ -122,6 +122,15 @@ body{padding-left:64px}
 .stage iframe{min-height:420px;border-radius:14px;border:0;display:block}
 .stage iframe.big{border-radius:0}
 @media (max-width:800px){.play{grid-template-columns:1fr}.play .stage{order:-1}.play iframe{order:0}}
+/* v1.4 collapsed = main icons only */
+#brand svg{width:30px;height:30px;flex:none;color:#fff;margin-left:-2px;margin-right:14px}
+#brand span{font-size:1.1rem;opacity:0;transition:opacity .2s;white-space:nowrap}
+#side:hover #brand span,#side:focus-within #brand span,#side.open #brand span{opacity:1}
+#links a.genre,#links strong{display:none}
+#side:hover #links a.genre,#side:focus-within #links a.genre,#side.open #links a.genre{display:flex}
+#side:hover #links strong,#side:focus-within #links strong,#side.open #links strong{display:block}
+#ver{display:none}
+#side:hover #ver,#side:focus-within #ver,#side.open #ver{display:block}
 </style>
 </head>
 <body>
@@ -138,7 +147,7 @@ body{padding-left:64px}
 <script>
 // PASTE YOUR PUBLISHED GOOGLE SHEET CSV LINK BETWEEN THE QUOTES
 // CHANGE THIS EACH TIME YOU UPLOAD A NEW VERSION
-const VERSION = "v1.3 (21 Dec 2026)";
+const VERSION = "v1.4 (21 Dec 2026)";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQK4c0yMke12OHfRUksgcvNdZGNk8vVBid6TOKnjQDFQjd8DVmCPhI_RO7WSxyni0AQrrSv5iHZ2ae_/pub?output=csv";
 
 const DEMO = `Title,URL,Cover,Description,Genre,Popular
@@ -303,12 +312,12 @@ const IC={
 const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg>';
 
 function buildMenu(){
-  const link=(t,h,i)=>el("a",{href:h,innerHTML:svg(IC[i]),onclick(){side.classList.remove("open");this.blur()}},el("span",{},t));
+  const link=(t,h,i,c)=>el("a",{className:c||"",href:h,innerHTML:svg(IC[i]),onclick(){side.classList.remove("open");this.blur()}},el("span",{},t));
   document.getElementById("links").replaceChildren(
-    el("div",{id:"brand",textContent:"134"}),
+    el("div",{id:"brand",innerHTML:ICON},el("span",{},"134Games")),
     link("Home","#","home"),link("Popular games","#p-popular","popular"),link("New games","#p-new","fresh"),
     link("Recommended","#p-recommended","rec"),link("All games","#p-all","all"),
-    el("strong",{},"Genres"),...genres().map(n=>link(n,genreLink(n),"tag")),
+    el("strong",{},"Genres"),...genres().map(n=>link(n,genreLink(n),"tag","genre")),
     el("small",{id:"ver",textContent:VERSION})
   );
   markActive();
