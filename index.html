@@ -137,6 +137,35 @@ body{padding-left:64px}
 #links a{position:relative}
 #links a.active{box-shadow:none}
 #links a.active::before{content:"";position:absolute;left:-8px;top:18%;bottom:18%;width:4px;border-radius:0 4px 4px 0;background:#fff}
+/* v1.6 cooler */
+html{background:radial-gradient(900px 420px at 55% -80px,#2c2c2c,transparent 70%),radial-gradient(600px 300px at 100% 40%,#1a1a1a,transparent 70%),#0a0a0a;background-attachment:fixed}
+body{background:transparent}
+.hero{padding:44px 0 18px;text-align:left}
+.hero h1{font:clamp(2.6rem,7vw,4.6rem) Bungee,Impact,sans-serif;line-height:1;margin:0;
+  background:linear-gradient(100deg,#fff 20%,#6b6b6b 45%,#fff 70%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
+.hero p{font-size:1.1rem;margin:12px 0 22px}
+.hero-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.rnd{display:inline-flex;align-items:center;gap:10px;box-shadow:0 0 0 0 #fff6;animation:pulse 2.4s ease infinite}
+.rnd svg{width:20px;height:20px}
+.rnd:disabled{opacity:.4;cursor:default;animation:none}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #fff0}}
+.count{color:var(--mute);padding:7px 16px;border:1px solid var(--line);border-radius:99px;font-size:.9rem}
+h2::before{content:"";display:inline-block;width:4px;height:1em;margin-right:12px;vertical-align:-2px;border-radius:3px;background:#fff}
+.play aside h2::before{display:none}
+.card{position:relative}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),#ffffff24,transparent 70%)}
+.card:hover::after{opacity:1}
+.card:hover{box-shadow:0 10px 30px #000a,0 0 0 1px #fff3}
+.cover img{transition:transform .45s}
+.card:hover .cover img{transform:scale(1.1)}
+.cover::after{content:"\25B6";position:absolute;inset:0;display:grid;place-items:center;font-size:1.9rem;color:#fff;background:#0008;opacity:0;transition:opacity .25s}
+.card:hover .cover::after{opacity:1}
+.badge{position:absolute;top:8px;left:8px;z-index:1;font:600 .65rem Rubik,sans-serif;font-style:normal;padding:2px 9px;border-radius:99px;background:#000b;border:1px solid #fff3;color:#fff}
+input:focus{outline:none;border-color:#fff;box-shadow:0 0 0 3px #fff2}
+.stage{box-shadow:0 20px 60px #000c,0 0 80px #ffffff10}
 </style>
 </head>
 <body>
@@ -145,7 +174,7 @@ body{padding-left:64px}
 </nav>
 <header>
   <h1><a href="#">134Games</a></h1>
-  <input id="search" type="search" placeholder="Search games" aria-label="Search games">
+  <input id="search" type="search" placeholder="Search games  ( / )" aria-label="Search games">
 </header>
 <main id="app">Loading games...</main>
 <button id="close" hidden>Exit fullscreen</button>
@@ -153,7 +182,7 @@ body{padding-left:64px}
 <script>
 // PASTE YOUR PUBLISHED GOOGLE SHEET CSV LINK BETWEEN THE QUOTES
 // CHANGE THIS EACH TIME YOU UPLOAD A NEW VERSION
-const VERSION = "v1.5 (21 Dec 2026)";
+const VERSION = "v1.6 (22 Dec 2026)";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQK4c0yMke12OHfRUksgcvNdZGNk8vVBid6TOKnjQDFQjd8DVmCPhI_RO7WSxyni0AQrrSv5iHZ2ae_/pub?output=csv";
 
 const DEMO = `Title,URL,Cover,Description,Genre,Popular
@@ -200,6 +229,8 @@ function coverUrl(u){
 function card(g){
   const cover=el("div",{className:"cover",innerHTML:ICON});
   if(g.cover) cover.append(el("img",{src:coverUrl(g.cover),alt:"",loading:"lazy",referrerPolicy:"no-referrer",onerror(){this.remove()}}));
+  const first=genresOf(g)[0];
+  if(first) cover.append(el("em",{className:"badge",textContent:first}));
   return el("a",{className:"card",href:"#"+g.id},cover,el("span",{},g.title));
 }
 
@@ -218,8 +249,18 @@ function ghosts(){
   const names={"#p-popular":"Popular games","#p-new":"New games","#p-recommended":"Recommended games","#p-all":"All games"};
   app.replaceChildren(el("p",{},msg),...(names[h]
     ? [block(names[h],"grid",12)]
-    : [block("Popular games","row",4),block("New games","row",4),block("Recommended games","grid",12)]));
+    : [hero(),block("Popular games","row",4),block("New games","row",4),block("Recommended games","grid",12)]));
   fill();
+}
+
+function hero(){
+  const n=games.length;
+  const rnd=el("button",{className:"rnd",innerHTML:svg("M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5")+" Play a random game",disabled:!n,
+    onclick(){location.hash="#"+games[Math.floor(Math.random()*n)].id}});
+  return el("div",{className:"hero"},
+    el("h1",{},"134Games"),
+    el("p",{},"Free browser games. No downloads, no waiting. Just play."),
+    el("div",{className:"hero-row"},rnd,el("span",{className:"count",textContent:n?n+(n===1?" game":" games"):"Games coming soon"})));
 }
 
 function render(){
@@ -272,6 +313,7 @@ function render(){
     const page=pages[hash];
     if(page) app.replaceChildren(page[1].length?section(page[0],page[1],"grid"):"No games here yet.");
     else app.replaceChildren(
+      hero(),
       popular.length?section("Popular games",popular,"row"):el("section",{},el("h2",{},"Popular games"),el("p",{},"No popular games picked yet.")),
       section("New games",newest.slice(0,8),"row"),
       section("Recommended games",rec,"grid")
@@ -358,6 +400,13 @@ async function load(){
     render();
   }
 }
+app.addEventListener("pointermove",e=>{
+  const c=e.target.closest(".card");
+  if(c){const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")}
+});
+addEventListener("keydown",e=>{
+  if(e.key==="/" && document.activeElement!==search){e.preventDefault();search.focus()}
+});
 addEventListener("hashchange",()=>{search.value="";render()});
 search.addEventListener("input",render);
 load();
