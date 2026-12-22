@@ -190,7 +190,7 @@ button.poster:hover,button.poster:active{background:#0b0b0b;transform:none}
 <script>
 // PASTE YOUR PUBLISHED GOOGLE SHEET CSV LINK BETWEEN THE QUOTES
 // CHANGE THIS EACH TIME YOU UPLOAD A NEW VERSION
-const VERSION = "v1.7 (22 Dec 2026)";
+const VERSION = "v1.8 (22 Dec 2026)";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQK4c0yMke12OHfRUksgcvNdZGNk8vVBid6TOKnjQDFQjd8DVmCPhI_RO7WSxyni0AQrrSv5iHZ2ae_/pub?output=csv";
 
 const DEMO = `Title,URL,Cover,Description,Genre,Popular
@@ -273,8 +273,8 @@ function render(){
   const g=games.find(x=>"#"+x.id===location.hash) || games[Number(location.hash.slice(1))-1];
   const term=search.value.trim().toLowerCase();
   if(g && !term){
-    const frame=el("iframe",{title:g.title,allow:"fullscreen; autoplay; gamepad"});
-    frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups");
+    const frame=el("iframe",{title:g.title,allow:"fullscreen; autoplay; gamepad; clipboard-write; accelerometer; gyroscope; encrypted-media"});
+    frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-presentation allow-orientation-lock allow-top-navigation-by-user-activation");
     const full=el("button",{innerHTML:svg("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5")+" Fullscreen",onclick(){
       start();if(frame.requestFullscreen) frame.requestFullscreen();
       else {frame.classList.add("big");closeBtn.hidden=false}
