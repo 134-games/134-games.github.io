@@ -71,11 +71,6 @@ p{color:var(--mute);max-width:70ch;margin-inline:0;text-align:left}
   transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .18s,box-shadow .18s;
   animation:pop .45s ease backwards;animation-delay:calc(var(--i,0)*36ms)
 }
-.card::after{
-  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;
-  background:radial-gradient(210px circle at var(--mx,50%) var(--my,50%),#ffffff22,transparent 70%)
-}
-.card:hover::after{opacity:1}
 .card:hover{transform:translateY(-4px);border-color:var(--line-hi);box-shadow:0 14px 32px #000b,0 0 0 1px #fff2}
 .cover{position:relative;width:100%;aspect-ratio:4/3;display:grid;place-items:center;background:#1f1f1f;color:#666;overflow:hidden}
 .cover svg{width:42%}
@@ -155,14 +150,7 @@ button:disabled{opacity:.45;cursor:default;transform:none}
   background:linear-gradient(100deg,#fff 20%,#6e6e6e 45%,#fff 70%);background-size:220% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5.5s linear infinite
 }
-.hero-sub{margin:10px 0 18px;font-size:1.02rem;color:#a8a8a8}
-.hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.rnd{display:inline-flex;align-items:center;gap:9px;box-shadow:0 0 0 0 #fff5;animation:pulse 2.6s ease infinite}
-.rnd svg{width:19px;height:19px}
-.pill{
-  font-size:.86rem;color:#bcbcbc;background:#141414;border:1px solid var(--line);
-  border-radius:999px;padding:6px 14px
-}
+.hero-sub{margin:10px 0 0;font-size:1.02rem;color:#a8a8a8}
 @keyframes shine{to{background-position:-220% 0}}
 
 /* Empty state */
@@ -192,11 +180,8 @@ button:disabled{opacity:.45;cursor:default;transform:none}
   color:var(--text);text-decoration:none;transition:background .15s,color .15s
 }
 .chip:hover{background:#fff;color:#0a0a0a;border-color:#fff}
-.actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px}
-.play .fs{display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 16px}
+.play .fs{width:100%;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 16px}
 .fs svg{width:19px;height:19px}
-.reload{padding:12px 14px;background:#1d1d1d;color:#e6e6e6;border:1px solid #343434}
-.reload:hover{background:#282828}
 .stage{
   padding:10px;background:#131313;border:1px solid var(--line);border-radius:22px;
   box-shadow:0 22px 60px #000c,0 0 80px #ffffff0e
@@ -216,8 +201,8 @@ button.poster:hover,button.poster:active{background:#0b0b0b;transform:none}
 }
 .circle svg{width:42px;height:42px;margin-left:5px}
 .poster:hover .circle{transform:scale(1.1)}
-.newtab{display:block;margin-top:14px;text-align:center;color:var(--mute);font-size:.88rem;text-decoration:none}
-.newtab:hover{color:#fff;text-decoration:underline}
+.ghlink{display:block;margin-top:14px;text-align:center;color:var(--mute);font-size:.88rem;text-decoration:none}
+.ghlink:hover{color:#fff;text-decoration:underline}
 @media (max-width:800px){.play{grid-template-columns:1fr}.play .stage{order:-1}}
 
 /* Animations */
@@ -244,7 +229,8 @@ button.poster:hover,button.poster:active{background:#0b0b0b;transform:none}
 <button id="close" hidden>Exit fullscreen</button>
 
 <script>
-const VERSION = "v1.01";
+const VERSION = "v1.02";
+const GITHUB_URL = "https://github.com";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQK4c0yMke12OHfRUksgcvNdZGNk8vVBid6TOKnjQDFQjd8DVmCPhI_RO7WSxyni0AQrrSv5iHZ2ae_/pub?output=csv";
 
 const DEMO = `Title,URL,Cover,Description,Genre,Popular
@@ -324,20 +310,9 @@ function ghosts(){
 }
 
 function hero(){
-  const rnd=el("button",{
-    className:"rnd",disabled:!games.length,
-    innerHTML:svg("M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5")+" Random game",
-    onclick(){
-      if(!games.length) return;
-      const pick=games[Math.floor(Math.random()*games.length)];
-      location.hash="#"+pick.id;
-    }
-  });
-  const count=el("span",{className:"pill"},`${games.length} ${games.length===1?"game":"games"}`);
   return el("div",{className:"hero"},
     el("h1",{},"134Games"),
-    el("p",{className:"hero-sub"},"Instant browser games — clean cards, fast loads."),
-    el("div",{className:"hero-actions"},rnd,count)
+    el("p",{className:"hero-sub"},"Instant browser games — clean cards, fast loads.")
   );
 }
 
@@ -364,11 +339,6 @@ function render(){
         else {frame.classList.add("big");closeBtn.hidden=false}
       }
     });
-    const reload=el("button",{
-      className:"reload",title:"Reload game",ariaLabel:"Reload game",
-      innerHTML:svg("M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"),
-      onclick(){start();frame.src=g.url}
-    });
     closeBtn.onclick=()=>{
       if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
       frame.classList.remove("big");
@@ -389,8 +359,8 @@ function render(){
           el("h2",{},g.title),
           el("div",{className:"chips"},...genresOf(g).map(n=>el("a",{className:"chip",href:genreLink(n),textContent:n}))),
           el("p",{},g.description||"No description yet."),
-          el("div",{className:"actions"},full,reload),
-          el("a",{className:"newtab",href:g.url,target:"_blank",rel:"noopener noreferrer",textContent:"Not loading? Open in a new tab"})),
+          full,
+          el("a",{className:"ghlink",href:GITHUB_URL,target:"_blank",rel:"noopener noreferrer",textContent:"Website GitHub"})),
         stage),
       section("More games",more,"row")
     );
@@ -516,10 +486,6 @@ async function load(){
   }
 }
 
-app.addEventListener("pointermove",e=>{
-  const c=e.target.closest(".card");
-  if(c){const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")}
-});
 addEventListener("keydown",e=>{
   if(e.key==="/" && document.activeElement!==search){e.preventDefault();search.focus()}
   else if(e.key==="Escape"){
