@@ -166,6 +166,14 @@ h2::before{content:"";display:inline-block;width:4px;height:1em;margin-right:12p
 .badge{position:absolute;top:8px;left:8px;z-index:1;font:600 .65rem Rubik,sans-serif;font-style:normal;padding:2px 9px;border-radius:99px;background:#000b;border:1px solid #fff3;color:#fff}
 input:focus{outline:none;border-color:#fff;box-shadow:0 0 0 3px #fff2}
 .stage{box-shadow:0 20px 60px #000c,0 0 80px #ffffff10}
+/* v1.7 play button */
+button.poster{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:16/9;min-height:420px;padding:0;border:0;border-radius:14px;overflow:hidden;background:#0b0b0b;color:#fff}
+button.poster:hover,button.poster:active{background:#0b0b0b;transform:none}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(14px) brightness(.45);transform:scale(1.12)}
+.poster .go{position:relative;display:grid;justify-items:center;gap:14px;font:1.3rem Bungee,Impact,sans-serif;letter-spacing:2px}
+.circle{width:96px;height:96px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;transition:transform .2s;animation:pulse 2.4s ease infinite}
+.circle svg{width:44px;height:44px;margin-left:5px}
+.poster:hover .circle{transform:scale(1.12)}
 </style>
 </head>
 <body>
@@ -182,7 +190,7 @@ input:focus{outline:none;border-color:#fff;box-shadow:0 0 0 3px #fff2}
 <script>
 // PASTE YOUR PUBLISHED GOOGLE SHEET CSV LINK BETWEEN THE QUOTES
 // CHANGE THIS EACH TIME YOU UPLOAD A NEW VERSION
-const VERSION = "v1.6 (22 Dec 2026)";
+const VERSION = "v1.7 (22 Dec 2026)";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQK4c0yMke12OHfRUksgcvNdZGNk8vVBid6TOKnjQDFQjd8DVmCPhI_RO7WSxyni0AQrrSv5iHZ2ae_/pub?output=csv";
 
 const DEMO = `Title,URL,Cover,Description,Genre,Popular
@@ -254,13 +262,7 @@ function ghosts(){
 }
 
 function hero(){
-  const n=games.length;
-  const rnd=el("button",{className:"rnd",innerHTML:svg("M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5")+" Play a random game",disabled:!n,
-    onclick(){location.hash="#"+games[Math.floor(Math.random()*n)].id}});
-  return el("div",{className:"hero"},
-    el("h1",{},"134Games"),
-    el("p",{},"Free browser games. No downloads, no waiting. Just play."),
-    el("div",{className:"hero-row"},rnd,el("span",{className:"count",textContent:n?n+(n===1?" game":" games"):"Games coming soon"})));
+  return el("div",{className:"hero"},el("h1",{},"134Games"));
 }
 
 function render(){
@@ -271,14 +273,20 @@ function render(){
   const g=games.find(x=>"#"+x.id===location.hash) || games[Number(location.hash.slice(1))-1];
   const term=search.value.trim().toLowerCase();
   if(g && !term){
-    const frame=el("iframe",{src:g.url,title:g.title,allow:"fullscreen; autoplay; gamepad"});
+    const frame=el("iframe",{title:g.title,allow:"fullscreen; autoplay; gamepad"});
     frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups");
     const full=el("button",{innerHTML:svg("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5")+" Fullscreen",onclick(){
-      if(frame.requestFullscreen) frame.requestFullscreen();
+      start();if(frame.requestFullscreen) frame.requestFullscreen();
       else {frame.classList.add("big");closeBtn.hidden=false}
     }});
     closeBtn.onclick=()=>{frame.classList.remove("big");closeBtn.hidden=true};
     full.classList.add("fs");
+    const stage=el("div",{className:"stage"});
+    const start=()=>{if(!frame.getAttribute("src")) frame.src=g.url; if(!frame.isConnected) stage.replaceChildren(frame)};
+    const poster=el("button",{className:"poster",onclick:start,ariaLabel:"Play "+g.title});
+    if(g.cover) poster.append(el("img",{src:coverUrl(g.cover),alt:"",referrerPolicy:"no-referrer",onerror(){this.remove()}}));
+    poster.append(el("span",{className:"go",innerHTML:'<span class="circle"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>Play'}));
+    stage.append(poster);
     const more=[...games.filter(x=>x!==g&&genresOf(x).some(t=>genresOf(g).includes(t))),...games.filter(x=>x!==g)]
       .filter((x,i,arr)=>arr.indexOf(x)===i).slice(0,8);
     app.replaceChildren(
@@ -289,7 +297,7 @@ function render(){
           el("div",{className:"chips"},...genresOf(g).map(n=>el("a",{className:"chip",href:genreLink(n),textContent:n}))),
           el("p",{},g.description||"No description yet."),
           full),
-        el("div",{className:"stage"},frame)),
+        stage),
       section("More games",more,"row")
     );
     scrollTo(0,0);
