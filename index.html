@@ -199,10 +199,20 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 }
 .chip:hover{background:#fff;color:#0a0a0a;border-color:#fff}
 .play .fs{width:100%;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 16px}
-.fs svg{width:19px;height:19px}
+.play .fav{
+  width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:9px;
+  padding:11px 16px;background:#1a1a1a;color:var(--text);border:1px solid var(--line)
+}
+.play .fav:hover{background:#242424}
+.play .fav.on{border-color:#fff;color:#fff}
+.fs svg,.fav svg{width:19px;height:19px}
 .stage{
   padding:10px;background:#131313;border:1px solid var(--line);border-radius:22px;
   box-shadow:0 22px 60px #000c,0 0 80px #ffffff0e
+}
+.embed-err{
+  display:grid;place-items:center;gap:12px;text-align:center;
+  min-height:420px;padding:28px;border-radius:14px;background:#0d0d0d;color:var(--mute)
 }
 iframe{width:100%;aspect-ratio:16/9;min-height:420px;border:0;background:#000;border-radius:14px;display:block;animation:rise .55s ease backwards .12s}
 iframe.big{position:fixed;inset:0;height:100%;z-index:9;border-radius:0}
@@ -247,7 +257,7 @@ button.poster:hover,button.poster:active{background:#0b0b0b;transform:none}
 <button id="close" hidden>Exit fullscreen</button>
 
 <script>
-const VERSION = "v1.04";
+const VERSION = "v1.07";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQK4c0yMke12OHfRUksgcvNdZGNk8vVBid6TOKnjQDFQjd8DVmCPhI_RO7WSxyni0AQrrSv5iHZ2ae_/pub?gid=2135918469&single=true&output=csv";
 const NOTICE_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQK4c0yMke12OHfRUksgcvNdZGNk8vVBid6TOKnjQDFQjd8DVmCPhI_RO7WSxyni0AQrrSv5iHZ2ae_/pub?gid=1843918008&single=true&output=csv";
 
@@ -255,12 +265,34 @@ const DEMO = `Title,URL,Cover,Description,Genre,Popular
 2048,https://play2048.co,,Slide tiles and join the numbers.,Puzzle,yes
 Hextris,https://hextris.io,,Spin the hexagon to match colors.,Arcade,`;
 
+const FAV_KEY = "134games_favs";
+const RECENT_KEY = "134games_recent";
+
 let games = [];
 let notices = [];
 const side = document.getElementById("side");
 const app = document.getElementById("app");
 const search = document.getElementById("search");
 const closeBtn = document.getElementById("close");
+
+function readList(key){
+  try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v:[]}
+  catch(_){return []}
+}
+function writeList(key,arr){
+  try{localStorage.setItem(key,JSON.stringify(arr))}catch(_){}
+}
+function getFavs(){return readList(FAV_KEY)}
+function toggleFav(id){
+  const cur=getFavs();
+  const next=cur.includes(id)?cur.filter(x=>x!==id):[id,...cur];
+  writeList(FAV_KEY,next);
+  return next.includes(id);
+}
+function pushRecent(id){
+  const next=[id,...readList(RECENT_KEY).filter(x=>x!==id)].slice(0,8);
+  writeList(RECENT_KEY,next);
+}
 
 function safeUrl(u, fallback = ""){
   const s = (u || "").trim();
@@ -330,7 +362,7 @@ function ghosts(){
     el("div",{className:cls},...Array.from({length:count},()=>el("div",{className:"card ghost"},
       el("div",{className:"cover",innerHTML:ICON}),el("span",{},"\u00a0")))));
   const h=location.hash;
-  const names={"#p-popular":"Popular games","#p-new":"New games","#p-recommended":"Recommended games","#p-all":"All games"};
+  const names={"#p-popular":"Popular games","#p-new":"New games","#p-recommended":"Recommended games","#p-favorites":"Favorites","#p-all":"All games"};
   app.replaceChildren(el("p",{},msg),...(names[h]
     ? [block(names[h],"grid",12)]
     : [hero(),noticeBoard(),block("Popular games","row",4),block("New games","row",4),block("Recommended games","grid",12)]));
@@ -351,7 +383,7 @@ function parseRoute(){
 function render(){
   markActive();
   document.body.classList.remove("fullmode");
-  if(!games.length) return ghosts();
+  if(!games.length){document.title="134Games";return ghosts()}
   closeBtn.hidden=true;
   const {id,full:isFullTab}=parseRoute();
   const g=games.find(x=>x.id===id) || games[Number(id)-1];
@@ -359,6 +391,8 @@ function render(){
 
   // Masked full-viewport tab on 134-games.github.io
   if(g && isFullTab){
+    pushRecent(g.id);
+    document.title=g.title+" — 134Games";
     document.body.classList.add("fullmode");
     const frame=el("iframe",{
       className:"full",src:g.url,title:g.title,
@@ -370,10 +404,20 @@ function render(){
   }
 
   if(g && !term){
+    pushRecent(g.id);
+    document.title=g.title+" — 134Games";
     const frame=el("iframe",{title:g.title,allow:"fullscreen; autoplay; gamepad; clipboard-write; accelerometer; gyroscope; encrypted-media"});
     frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-presentation allow-orientation-lock allow-top-navigation-by-user-activation");
     const stage=el("div",{className:"stage"});
-    const start=()=>{if(!frame.getAttribute("src")) frame.src=g.url; if(!frame.isConnected) stage.replaceChildren(frame)};
+    const showErr=()=>{
+      const retry=el("button",{onclick:start},"Retry");
+      stage.replaceChildren(el("div",{className:"embed-err"},el("p",{},"This game could not be embedded here."),retry));
+    };
+    frame.onerror=showErr;
+    const start=()=>{
+      frame.src=g.url;
+      if(!frame.isConnected) stage.replaceChildren(frame);
+    };
     const syncFs=()=>{closeBtn.hidden=!document.fullscreenElement && !frame.classList.contains("big")};
     document.addEventListener("fullscreenchange",syncFs,{once:false});
 
@@ -384,6 +428,16 @@ function render(){
         start();
         if(frame.requestFullscreen) frame.requestFullscreen().catch(()=>{frame.classList.add("big");closeBtn.hidden=false});
         else {frame.classList.add("big");closeBtn.hidden=false}
+      }
+    });
+    const isFav=getFavs().includes(g.id);
+    const favBtn=el("button",{
+      className:"fav"+(isFav?" on":""),
+      innerHTML:svg("M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z")+" "+(isFav?"Saved":"Favorite"),
+      onclick(){
+        const on=toggleFav(g.id);
+        favBtn.classList.toggle("on",on);
+        favBtn.innerHTML=svg("M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z")+" "+(on?"Saved":"Favorite");
       }
     });
     closeBtn.onclick=()=>{
@@ -408,12 +462,14 @@ function render(){
           el("div",{className:"chips"},...genresOf(g).map(n=>el("a",{className:"chip",href:genreLink(n),textContent:n}))),
           el("p",{},g.description||"No description yet."),
           full,
+          favBtn,
           el("a",{className:"newtab",href:maskedUrl,target:"_blank",rel:"noopener",textContent:"Open in new tab"})),
         stage),
       section("More games",more,"row")
     );
     scrollTo(0,0);
   } else if(term){
+    document.title="Search — 134Games";
     const found=games.filter(x=>(x.title+" "+(x.description||"")+" "+x.genre).toLowerCase().includes(term));
     if(found.length){
       app.replaceChildren(section(`Search results (${found.length})`,found,"grid"));
@@ -422,16 +478,20 @@ function render(){
       app.replaceChildren(el("div",{className:"empty"},el("p",{},"No games match that search."),clear));
     }
   } else {
+    document.title="134Games";
     const yes=v=>/^(yes|y|true)$/i.test(v);
     const popular=games.filter(x=>yes(x.popular));
     const newest=games.slice().reverse();
     const marked=games.filter(x=>yes(x.recommended));
     const rec=marked.length?marked:games;
+    const favs=getFavs().map(fid=>games.find(x=>x.id===fid)).filter(Boolean);
+    const recent=readList(RECENT_KEY).map(rid=>games.find(x=>x.id===rid)).filter(Boolean);
     const hash=location.hash;
     const pages={
       "#p-popular":["Popular games",popular],
       "#p-new":["New games",newest.slice(0,24)],
       "#p-recommended":["Recommended games",rec],
+      "#p-favorites":["Favorites",favs],
       "#p-all":["All games",games]
     };
     genres().forEach(n=>pages[genreLink(n)]=[n,games.filter(x=>genresOf(x).some(y=>y.toLowerCase()===n.toLowerCase()))]);
@@ -440,6 +500,7 @@ function render(){
     else app.replaceChildren(
       hero(),
       noticeBoard(),
+      recent.length?section("Continue playing",recent,"row"):"",
       popular.length?section("Popular games",popular,"row"):el("section",{},el("h2",{},"Popular games"),el("p",{},"No popular games picked yet.")),
       section("New games",newest.slice(0,8),"row"),
       section("Recommended games",rec,"grid")
@@ -481,6 +542,7 @@ const IC={
   popular:"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z",
   fresh:"M12 3l2.5 6 6.5.5-5 4.3 1.6 6.4L12 16.8 6.4 20.2 8 13.8 3 9.5 9.5 9z",
   rec:"M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z",
+  fav:"M12 17.3l6.18 3.7-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
   all:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
   tag:"M3 12V4h8l10 10-8 8zM7.5 7.5h.01"
 };
@@ -494,6 +556,7 @@ function buildMenu(){
     link("Popular games","#p-popular","popular"),
     link("New games","#p-new","fresh"),
     link("Recommended","#p-recommended","rec"),
+    link("Favorites","#p-favorites","fav"),
     link("All games","#p-all","all"),
     el("strong",{},"Genres"),
     ...genres().map(n=>link(n,genreLink(n),"tag","genre")),
