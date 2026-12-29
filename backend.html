@@ -21,7 +21,6 @@ html{
 body{margin:0;color:var(--text);font:16px/1.6 Rubik,system-ui,sans-serif;background:transparent}
 [hidden]{display:none!important}
 
-/* Lock screen */
 #lockScreen{
   position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;
   background:radial-gradient(700px 360px at 50% 0%,#262626,transparent 70%),var(--bg)
@@ -95,7 +94,6 @@ label{display:grid;gap:6px;font-size:.86rem;color:#c8c8c8;font-weight:500}
 .status{font-size:.88rem;color:var(--mute);min-height:1.4em}
 .status.warn{color:var(--warn)}
 
-/* 134Games Card Preview */
 .card{
   position:relative;color:inherit;text-decoration:none;display:block;
   background:linear-gradient(180deg,var(--card-hi),var(--card));
@@ -165,7 +163,7 @@ label{display:grid;gap:6px;font-size:.86rem;color:#c8c8c8;font-weight:500}
         <label>Description
           <textarea id="desc" placeholder="Short description for the game page..."></textarea>
         </label>
-const PASS_HASH = "2f7a9239";
+
         <label style="display:flex;flex-direction:row;align-items:center;gap:8px;cursor:pointer">
           <input id="popular" type="checkbox" style="width:auto"> Mark as Popular
         </label>
@@ -203,7 +201,7 @@ const PASS_HASH = "2f7a9239";
 </div>
 
 <script>
-const PASS_HASH = "31667c46";
+const PASS_HASH = "2f7a9239";
 const AUTH_KEY = "134games_helper_auth";
 
 const $ = id => document.getElementById(id);
