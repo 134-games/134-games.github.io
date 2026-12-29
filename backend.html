@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>134Games Sheet Helper</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23888' d='M7 7h10a5 5 0 0 1 5 6l-1 4a2.4 2.4 0 0 1-4 1l-2-2H9l-2 2a2.4 2.4 0 0 1-4-1l-1-4a5 5 0 0 1 5-6z'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0a;--card:#151515;--card-hi:#1c1c1c;--line:#2a2a2a;--line-hi:#484848;
+  --mute:#9c9c9c;--text:#f4f4f4;--warn:#f5c542;--err:#ff5c5c;color-scheme:dark
+}
+*{box-sizing:border-box}
+html{
+  background:radial-gradient(960px 440px at 52% -90px,#2f2f2f,transparent 70%),
+             radial-gradient(640px 340px at 100% 35%,#1b1b1b,transparent 70%),
+             var(--bg);
+  background-attachment:fixed
+}
+body{margin:0;color:var(--text);font:16px/1.6 Rubik,system-ui,sans-serif;background:transparent}
+[hidden]{display:none!important}
+
+/* Lock screen */
+#lockScreen{
+  position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(700px 360px at 50% 0%,#262626,transparent 70%),var(--bg)
+}
+.lock-box{
+  width:min(360px,100%);padding:28px 24px;text-align:center;
+  background:linear-gradient(160deg,#181818,#101010);
+  border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 24px 60px #000c
+}
+.lock-box h1{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:1.35rem;margin:0 0 6px}
+.lock-box p{color:var(--mute);font-size:.9rem;margin:0 0 18px}
+.lock-box input{
+  text-align:center;letter-spacing:.35em;font-size:1.2rem;font-weight:600;
+  margin-bottom:12px
+}
+.lock-box button{width:100%}
+#lockMsg{min-height:1.3em;margin:10px 0 0;color:var(--err);font-size:.86rem}
+
+header{
+  position:sticky;top:0;z-index:5;
+  display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;
+  padding:14px max(20px,calc((100% - 1080px)/2));
+  background:rgba(10,10,10,.86);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line)
+}
+h1,h2{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0}
+h1{font-size:1.45rem;letter-spacing:.5px}
+h2{font-size:1.05rem;margin:0 0 14px;letter-spacing:.4px}
+h2::before{content:"";display:inline-block;width:4px;height:1em;margin-right:10px;vertical-align:-2px;border-radius:3px;background:#fff}
+main{max-width:1080px;margin:auto;padding:24px 20px 64px;display:grid;gap:24px}
+
+.fetch-bar{display:flex;flex-wrap:wrap;gap:10px}
+.fetch-bar input{flex:1;min-width:240px}
+
+input,textarea{
+  font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);
+  border-radius:11px;padding:10px 14px;width:100%;transition:border-color .15s,box-shadow .15s
+}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:#fff;box-shadow:0 0 0 3px #fff2}
+input.needs,textarea.needs{border-color:var(--warn)}
+
+button,.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font:600 .95rem Rubik,sans-serif;background:#ececec;color:#0a0a0a;border:0;
+  border-radius:11px;padding:10px 18px;cursor:pointer;text-decoration:none;
+  transition:transform .12s,background .15s
+}
+button:hover,.btn:hover{background:#fff;transform:translateY(-2px)}
+button:active,.btn:active{transform:scale(.96)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+.btn-ghost{background:#1a1a1a;color:var(--text);border:1px solid var(--line)}
+.btn-ghost:hover{background:#242424}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}
+@media (max-width:780px){.layout{grid-template-columns:1fr}}
+
+.panel{
+  background:linear-gradient(160deg,#181818,#111);
+  border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:14px
+}
+label{display:grid;gap:6px;font-size:.86rem;color:#c8c8c8;font-weight:500}
+.row-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  font:500 .78rem Rubik,sans-serif;padding:4px 11px;border-radius:99px;
+  background:#1c1c1c;border:1px solid #3a3a3a;color:#e4e4e4;cursor:pointer
+}
+.chip:hover{background:#fff;color:#0a0a0a;border-color:#fff}
+.status{font-size:.88rem;color:var(--mute);min-height:1.4em}
+.status.warn{color:var(--warn)}
+
+/* 134Games Card Preview */
+.card{
+  position:relative;color:inherit;text-decoration:none;display:block;
+  background:linear-gradient(180deg,var(--card-hi),var(--card));
+  border:1px solid var(--line);border-radius:13px;overflow:hidden
+}
+.cover{position:relative;width:100%;aspect-ratio:4/3;display:grid;place-items:center;background:#1f1f1f;color:#666;overflow:hidden}
+.cover svg{width:42%}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.badge{
+  position:absolute;top:8px;left:8px;z-index:1;font:600 .65rem Rubik,sans-serif;font-style:normal;
+  padding:2px 9px;border-radius:99px;background:#0a0a0acc;border:1px solid #fff3;color:#fff
+}
+.card span{display:block;padding:10px 12px;font-weight:600;font-size:.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.out{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.history-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+</style>
+</head>
+<body>
+
+<div id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <form id="lockForm" class="lock-box" autocomplete="off">
+    <h1 id="lockTitle">Locked</h1>
+    <p>Enter passcode to continue.</p>
+    <input id="pin" type="password" inputmode="numeric" placeholder="••••••" aria-label="Passcode" autofocus>
+    <button type="submit">Unlock</button>
+    <p id="lockMsg"></p>
+  </form>
+</div>
+
+<div id="content" hidden>
+  <header>
+    <h1>134Games Sheet Helper</h1>
+    <span style="color:var(--mute);font-size:.85rem">Paste URL &rarr; fetch thumbnail &rarr; copy to Google Sheets</span>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>1. Paste Game URL</h2>
+      <div class="fetch-bar">
+        <input id="url" type="url" placeholder="https://example.com/game" aria-label="Game URL">
+        <button id="fetchBtn" type="button">Auto-Fetch</button>
+      </div>
+      <div id="status" class="status">Paste a game link and click Auto-Fetch to grab the title and thumbnail.</div>
+    </section>
+
+    <div class="layout">
+      <section class="panel">
+        <h2>2. Game Details</h2>
+        <label>Title
+          <input id="title" type="text" placeholder="Game title">
+        </label>
+
+        <label>Cover Image URL
+          <div class="row-inline">
+            <input id="cover" type="url" placeholder="https://..." style="flex:1">
+            <button id="shotBtn" type="button" class="btn-ghost">Use Screenshot</button>
+            <a id="gimgLink" class="btn btn-ghost" href="https://www.google.com/imghp" target="_blank" rel="noopener">Google Images</a>
+          </div>
+        </label>
+
+        <label>Genre <span id="genreHint" style="color:var(--warn);font-weight:400"></span>
+          <input id="genre" type="text" placeholder="e.g. Action, Puzzle">
+        </label>
+        <div class="chips" id="genreChips"></div>
+
+        <label>Description
+          <textarea id="desc" placeholder="Short description for the game page..."></textarea>
+        </label>
+
+        <label style="display:flex;flex-direction:row;align-items:center;gap:8px;cursor:pointer">
+          <input id="popular" type="checkbox" style="width:auto"> Mark as Popular
+        </label>
+
+        <div class="out">
+          <button id="copyTsv" type="button">Copy TSV (Paste into Sheets)</button>
+          <button id="copyCsv" type="button" class="btn-ghost">Copy CSV Row</button>
+          <button id="saveBtn" type="button" class="btn-ghost">Save to Session</button>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <h2>Preview</h2>
+        <div class="card">
+          <div class="cover" id="prevCover">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 5 6l-1 4a2.4 2.4 0 0 1-4 1l-2-2H9l-2 2a2.4 2.4 0 0 1-4-1l-1-4a5 5 0 0 1 5-6z"/><path d="M7 10v4M5 12h4M16 11h.01M18 13h.01"/></svg>
+          </div>
+          <span id="prevTitle">Game Title</span>
+        </div>
+        <div id="copyMsg" class="status"></div>
+      </aside>
+    </div>
+
+    <section class="panel">
+      <div class="row-inline" style="justify-content:space-between">
+        <h2 style="margin:0">Added This Session</h2>
+        <div class="row-inline">
+          <button id="copyAllCsv" type="button" class="btn-ghost">Copy All CSV</button>
+          <button id="clearBtn" type="button" class="btn-ghost">Clear</button>
+        </div>
+      </div>
+      <div id="history" class="history-grid"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const PASS_HASH = "a92222c191a77409333022a1e16879c2463a2a11d11867871b2421b60643b08e";
+const AUTH_KEY = "134games_helper_auth";
+
+const $ = id => document.getElementById(id);
+
+async function sha256(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function unlock() {
+  $("lockScreen").hidden = true;
+  $("content").hidden = false;
+  try { sessionStorage.setItem(AUTH_KEY, "1"); } catch (_) {}
+}
+
+if (sessionStorage.getItem(AUTH_KEY) === "1") {
+  unlock();
+}
+
+$("lockForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const val = $("pin").value.trim();
+  const hash = await sha256(val);
+  if (hash === PASS_HASH) {
+    $("lockMsg").textContent = "";
+    unlock();
+  } else {
+    $("lockMsg").textContent = "Incorrect passcode.";
+    $("pin").value = "";
+    $("pin").focus();
+  }
+});
+
+const GENRES = ["Action","Arcade","Puzzle","Racing","Shooter","Sports","Strategy","Platformer","Multiplayer","Idle"];
+const STORE_KEY = "134games_helper_rows";
+
+const urlEl = $("url"), titleEl = $("title"), coverEl = $("cover"),
+      genreEl = $("genre"), descEl = $("desc"), popEl = $("popular"),
+      statusEl = $("status"), copyMsg = $("copyMsg"), genreHint = $("genreHint"),
+      prevCover = $("prevCover"), prevTitle = $("prevTitle"), gimgLink = $("gimgLink");
+
+const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 5 6l-1 4a2.4 2.4 0 0 1-4 1l-2-2H9l-2 2a2.4 2.4 0 0 1-4-1l-1-4a5 5 0 0 1 5-6z"/><path d="M7 10v4M5 12h4M16 11h.01M18 13h.01"/></svg>';
+
+GENRES.forEach(g => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = g;
+  b.onclick = () => {
+    const cur = genreEl.value.split(",").map(s => s.trim()).filter(Boolean);
+    if (!cur.includes(g)) cur.push(g);
+    genreEl.value = cur.join(", ");
+    genreEl.classList.remove("needs");
+    genreHint.textContent = "";
+    updatePreview();
+  };
+  $("genreChips").append(b);
+});
+
+function updatePreview() {
+  const t = titleEl.value.trim();
+  prevTitle.textContent = t || "Game Title";
+  const q = encodeURIComponent((t || urlEl.value.trim()) + " game cover");
+  gimgLink.href = "https://www.google.com/search?tbm=isch&q=" + q;
+
+  prevCover.innerHTML = ICON;
+  const imgUrl = coverEl.value.trim();
+  if (imgUrl) {
+    const img = document.createElement("img");
+    img.src = imgUrl; img.alt = ""; img.referrerPolicy = "no-referrer";
+    img.onerror = () => img.remove();
+    prevCover.append(img);
+  }
+  const firstGenre = genreEl.value.split(",")[0]?.trim();
+  if (firstGenre) {
+    const em = document.createElement("em");
+    em.className = "badge"; em.textContent = firstGenre;
+    prevCover.append(em);
+  }
+}
+
+function csvCell(v) {
+  const s = String(v ?? "");
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function rowData() {
+  return {
+    title: titleEl.value.trim(),
+    url: urlEl.value.trim(),
+    cover: coverEl.value.trim(),
+    description: descEl.value.trim(),
+    genre: genreEl.value.trim(),
+    popular: popEl.checked ? "yes" : ""
+  };
+}
+
+function toCSV(r) {
+  return [r.title, r.url, r.cover, r.description, r.genre, r.popular].map(csvCell).join(",");
+}
+
+function toTSV(r) {
+  return [r.title, r.url, r.cover, r.description, r.genre, r.popular]
+    .map(v => String(v ?? "").replace(/[\t\r\n]+/g, " "))
+    .join("\t");
+}
+
+function guessGenre(text) {
+  const low = (text || "").toLowerCase();
+  const map = {
+    Puzzle: /puzzle|2048|sudoku|match|tetris|chess|word/,
+    Racing: /race|racing|drift|car|drive|moto|kart/,
+    Shooter: /shoot|fps|gun|sniper|zombie|battle/,
+    Sports: /soccer|football|basket|golf|tennis|baseball|skate/,
+    Platformer: /platform|jump|mario|parkour|runner|obby/,
+    Strategy: /strategy|tower defense|chess|war|empire|tycoon/,
+    Arcade: /arcade|retro|classic|hex|snake|pac|flappy/,
+    Action: /action|fight|ninja|sword|survive|arena/
+  };
+  return Object.entries(map).filter(([, re]) => re.test(low)).map(([k]) => k).slice(0, 2);
+}
+
+async function autoFetch() {
+  const raw = urlEl.value.trim();
+  if (!raw) return;
+  const target = /^https?:\/\//i.test(raw) ? raw : "https://" + raw;
+  urlEl.value = target;
+
+  $("fetchBtn").disabled = true;
+  statusEl.className = "status";
+  statusEl.textContent = "Fetching title & thumbnail...";
+
+  try {
+    const res = await fetch("https://api.microlink.io?screenshot=true&url=" + encodeURIComponent(target));
+    const json = await res.json();
+    const d = json.data || {};
+    if (d.title && !titleEl.value.trim()) titleEl.value = d.title.replace(/\s*[-|].*$/, "").trim();
+    const img = d.image?.url || d.logo?.url || d.screenshot?.url || "";
+    if (img) coverEl.value = img;
+    if (d.description && !descEl.value.trim()) descEl.value = d.description.slice(0, 180);
+
+    const guessed = guessGenre((d.title || "") + " " + (d.description || "") + " " + target);
+    if (guessed.length) {
+      genreEl.value = guessed.join(", ");
+      genreEl.classList.remove("needs");
+      genreHint.textContent = "";
+      statusEl.textContent = img ? "Fetched thumbnail and guessed genre." : "No thumbnail found — use Google Images or Screenshot.";
+    } else {
+      genreEl.classList.add("needs");
+      genreHint.textContent = "(please pick or type manually)";
+      statusEl.className = "status warn";
+      statusEl.textContent = "Couldn't detect genre automatically — pick one below.";
+    }
+  } catch (e) {
+    statusEl.className = "status warn";
+    statusEl.textContent = "Auto-fetch failed — try Screenshot, Google Images, or fill in manually.";
+  } finally {
+    $("fetchBtn").disabled = false;
+    updatePreview();
+  }
+}
+
+$("fetchBtn").onclick = autoFetch;
+$("shotBtn").onclick = async () => {
+  const target = urlEl.value.trim();
+  if (!target) return;
+  statusEl.textContent = "Capturing screenshot...";
+  try {
+    const res = await fetch("https://api.microlink.io?screenshot=true&meta=false&url=" + encodeURIComponent(target));
+    const json = await res.json();
+    if (json.data?.screenshot?.url) {
+      coverEl.value = json.data.screenshot.url;
+      statusEl.textContent = "Screenshot set as thumbnail.";
+      updatePreview();
+    } else {
+      statusEl.textContent = "Couldn't capture screenshot.";
+    }
+  } catch (_) {
+    statusEl.textContent = "Screenshot request failed.";
+  }
+};
+
+function flash(msg) {
+  copyMsg.textContent = msg;
+  setTimeout(() => { if (copyMsg.textContent === msg) copyMsg.textContent = ""; }, 2200);
+}
+
+$("copyTsv").onclick = () => navigator.clipboard.writeText(toTSV(rowData())).then(() => flash("Copied TSV row."));
+$("copyCsv").onclick = () => navigator.clipboard.writeText(toCSV(rowData())).then(() => flash("Copied CSV row."));
+
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); }
+  catch (_) { return []; }
+}
+function renderHistory() {
+  const list = loadSaved();
+  const box = $("history");
+  if (!list.length) {
+    box.innerHTML = '<span style="color:var(--mute);font-size:.9rem">No games saved yet.</span>';
+    return;
+  }
+  box.replaceChildren(...list.map(g => {
+    const c = document.createElement("a");
+    c.className = "card"; c.href = g.url || "#"; c.target = "_blank"; c.rel = "noopener";
+    const cov = document.createElement("div"); cov.className = "cover"; cov.innerHTML = ICON;
+    if (g.cover) {
+      const img = document.createElement("img");
+      img.src = g.cover; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+      img.onerror = () => img.remove();
+      cov.append(img);
+    }
+    const sp = document.createElement("span"); sp.textContent = g.title || g.url;
+    c.append(cov, sp);
+    return c;
+  }));
+}
+
+$("saveBtn").onclick = () => {
+  const r = rowData();
+  if (!r.title || !r.url) { flash("Add a Title and URL first."); return; }
+  const list = [r, ...loadSaved()];
+  localStorage.setItem(STORE_KEY, JSON.stringify(list));
+  renderHistory();
+  flash("Saved to session.");
+};
+$("copyAllCsv").onclick = () => {
+  const list = loadSaved();
+  const text = ["Title,URL,Cover,Description,Genre,Popular", ...list.map(toCSV)].join("\n");
+  navigator.clipboard.writeText(text).then(() => flash(`Copied ${list.length} CSV rows.`));
+};
+$("clearBtn").onclick = () => { localStorage.removeItem(STORE_KEY); renderHistory(); };
+
+[urlEl, titleEl, coverEl, genreEl, descEl].forEach(el => el.addEventListener("input", updatePreview));
+updatePreview();
+renderHistory();
+</script>
+</body>
+</html>
