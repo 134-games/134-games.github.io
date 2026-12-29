@@ -203,14 +203,18 @@ label{display:grid;gap:6px;font-size:.86rem;color:#c8c8c8;font-weight:500}
 </div>
 
 <script>
-const PASS_HASH = "a92222c191a77409333022a1e16879c2463a2a11d11867871b2421b60643b08e";
+const PASS_HASH = "31667c46";
 const AUTH_KEY = "134games_helper_auth";
 
 const $ = id => document.getElementById(id);
 
-async function sha256(str) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+function hashCode(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
 }
 
 function unlock() {
@@ -219,15 +223,14 @@ function unlock() {
   try { sessionStorage.setItem(AUTH_KEY, "1"); } catch (_) {}
 }
 
-if (sessionStorage.getItem(AUTH_KEY) === "1") {
-  unlock();
-}
+try {
+  if (sessionStorage.getItem(AUTH_KEY) === "1") unlock();
+} catch (_) {}
 
-$("lockForm").addEventListener("submit", async e => {
+$("lockForm").addEventListener("submit", e => {
   e.preventDefault();
   const val = $("pin").value.trim();
-  const hash = await sha256(val);
-  if (hash === PASS_HASH) {
+  if (hashCode(val) === PASS_HASH) {
     $("lockMsg").textContent = "";
     unlock();
   } else {
